@@ -1,6 +1,6 @@
 /**
  * FormFx Public Types
- * v1.0
+ * v1.1
  */
 
 export interface FormFxOptions {
@@ -27,6 +27,12 @@ export interface FormFxOptions {
    * ルールの永続化設定 (v0.4)
    */
   persist?: PersistOptions;
+  /**
+   * 式の中から呼び出せるカスタム関数 (v1.1)
+   * 組み込み関数と同名の場合はカスタム関数が優先されます。
+   * @example { isAdult: (age) => Number(age) >= 18 }
+   */
+  functions?: Record<string, FXFunction>;
 }
 
 /**
@@ -46,6 +52,8 @@ export interface RuleEditorOptions {
 }
 
 export type FXValue = string | number | boolean | null | FXValue[];
+
+export type FXFunction = (...args: FXValue[]) => FXValue;
 
 export type EffectType = 'show' | 'hide' | 'required' | 'disabled' | 'enable' | 'clear';
 
@@ -77,4 +85,13 @@ export interface FormFxDebugInfo {
   result: boolean | 'error';
   error?: string;
   element: HTMLElement;
+}
+
+/**
+ * リピーターが発火する CustomEvent の detail (v1.1)
+ * イベント名: `formfx:add` / `formfx:remove`（リピーターコンテナ上で発火）
+ */
+export interface FormFxRepeaterEventDetail {
+  name: string;
+  item: HTMLElement;
 }

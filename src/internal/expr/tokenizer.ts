@@ -1,11 +1,36 @@
 import { Token } from '../../types';
 
+/** 式の最大長。異常に長い入力による負荷を防ぐ */
+export const MAX_EXPRESSION_LENGTH = 2000;
+
+const ID_CHAR = /[a-zA-Z0-9_-]/;
+const WORD = /^[a-zA-Z_][a-zA-Z0-9_]*/;
+const THREE_CHAR_OPS = ['===', '!=='];
+const TWO_CHAR_OPS = ['==', '!=', '>=', '<=', '&&', '||'];
+const ONE_CHAR_OPS = ['!', '<', '>', '+', '-', '*', '/', '%'];
+
 export function tokenize(input: string): Token[] {
+  if (typeof input !== 'string') {
+    throw new Error('Expression must be a string');
+  }
+  if (input.length > MAX_EXPRESSION_LENGTH) {
+    throw new Error(`Expression is too long (max ${MAX_EXPRESSION_LENGTH} characters)`);
+  }
+
   const tokens: Token[] = [];
   let current = 0;
 
+  const readIdChars = (): string => {
+    let value = '';
+    while (current < input.length && ID_CHAR.test(input[current])) {
+      value += input[current];
+      current++;
+    }
+    return value;
+  };
+
   while (current < input.length) {
-    let char = input[current];
+    const char = input[current];
 
     if (/\s/.test(char)) {
       current++;
@@ -30,124 +55,102 @@ export function tokenize(input: string): Token[] {
       continue;
     }
 
-    if (char === '#' || char === '@') {
-      const isRow = char === '@';
-      let value = isRow ? '@' : '';
-      current++; // skip # or @
-      
-      // @row.fieldName 対応
-      if (isRow) {
-        let rowPrefix = '';
-        while (current < input.length && /[a-zA-Z0-9_-]/.test(input[current])) {
-          rowPrefix += input[current];
-          current++;
-        }
-        value += rowPrefix;
-        if (input[current] === '.') {
-          value += '.';
-          current++;
-          while (current < input.length && /[a-zA-Z0-9_-]/.test(input[current])) {
-            value += input[current];
-            current++;
-          }
-        }
-      } else {
-        while (current < input.length && /[a-zA-Z0-9_-]/.test(input[current])) {
-          value += input[current];
-          current++;
-        }
+    // #id（ハイフンを含むIDも可）
+    if (char === '#') {
+      const start = current;
+      current++;
+      const value = readIdChars();
+      if (!value) {
+        throw new Error(`Expected identifier after "#" at position ${start}`);
       }
       tokens.push({ type: 'IDENTIFIER', value });
       continue;
     }
 
-    if (/[0-9]/.test(char)) {
-      let value = '';
-      while (current < input.length && /[0-9.]/.test(input[current])) {
-        value += input[current];
-        current++;
+    // @row.fieldName
+    if (char === '@') {
+      const start = current;
+      current++;
+      const scope = readIdChars();
+      if (scope !== 'row' || input[current] !== '.') {
+        throw new Error(`Unsupported reference at position ${start} (only "@row.<field>" is supported)`);
       }
-      tokens.push({ type: 'NUMBER', value });
+      current++; // skip .
+      const field = readIdChars();
+      if (!field) {
+        throw new Error(`Expected field name after "@row." at position ${start}`);
+      }
+      tokens.push({ type: 'IDENTIFIER', value: `@row.${field}` });
       continue;
     }
 
-    if (char === "'") {
+    if (/[0-9]/.test(char)) {
+      const match = input.slice(current).match(/^[0-9]+(\.[0-9]+)?/)!;
+      tokens.push({ type: 'NUMBER', value: match[0] });
+      current += match[0].length;
+      continue;
+    }
+
+    // 文字列リテラル（シングル/ダブルクォート、バックスラッシュエスケープ対応）
+    if (char === "'" || char === '"') {
+      const quote = char;
+      const start = current;
       let value = '';
-      current++; // skip '
-      while (current < input.length && input[current] !== "'") {
-        value += input[current];
+      let closed = false;
+      current++; // skip opening quote
+      while (current < input.length) {
+        const c = input[current];
+        if (c === '\\' && current + 1 < input.length) {
+          value += input[current + 1];
+          current += 2;
+          continue;
+        }
+        if (c === quote) {
+          closed = true;
+          current++;
+          break;
+        }
+        value += c;
         current++;
       }
-      current++; // skip '
+      if (!closed) {
+        throw new Error(`Unterminated string starting at position ${start}`);
+      }
       tokens.push({ type: 'STRING', value });
       continue;
     }
 
-    // Operators: ==, !=, &&, ||, !, >=, <=, >, <
-    if (char === '=' && input[current + 1] === '=') {
-      tokens.push({ type: 'OPERATOR', value: '==' });
+    // Operators（長いものから順に判定）
+    const three = input.slice(current, current + 3);
+    if (THREE_CHAR_OPS.includes(three)) {
+      tokens.push({ type: 'OPERATOR', value: three });
+      current += 3;
+      continue;
+    }
+    const two = input.slice(current, current + 2);
+    if (TWO_CHAR_OPS.includes(two)) {
+      tokens.push({ type: 'OPERATOR', value: two });
       current += 2;
       continue;
     }
-    if (char === '!' && input[current + 1] === '=') {
-      tokens.push({ type: 'OPERATOR', value: '!=' });
-      current += 2;
-      continue;
-    }
-    if (char === '>' && input[current + 1] === '=') {
-      tokens.push({ type: 'OPERATOR', value: '>=' });
-      current += 2;
-      continue;
-    }
-    if (char === '<' && input[current + 1] === '=') {
-      tokens.push({ type: 'OPERATOR', value: '<=' });
-      current += 2;
-      continue;
-    }
-    if (char === '>') {
-      tokens.push({ type: 'OPERATOR', value: '>' });
-      current++;
-      continue;
-    }
-    if (char === '<') {
-      tokens.push({ type: 'OPERATOR', value: '<' });
-      current++;
-      continue;
-    }
-    if (char === '&' && input[current + 1] === '&') {
-      tokens.push({ type: 'OPERATOR', value: '&&' });
-      current += 2;
-      continue;
-    }
-    if (char === '|' && input[current + 1] === '|') {
-      tokens.push({ type: 'OPERATOR', value: '||' });
-      current += 2;
-      continue;
-    }
-    if (char === '!') {
-      tokens.push({ type: 'OPERATOR', value: '!' });
-      current++;
-      continue;
-    }
-
-    if (char === '+' || char === '-' || char === '*' || char === '/' || char === '%') {
+    if (ONE_CHAR_OPS.includes(char)) {
       tokens.push({ type: 'OPERATOR', value: char });
       current++;
       continue;
     }
 
-    // Identifiers (for functions like in, contains)
-    const idMatch = input.slice(current).match(/^[a-zA-Z][a-zA-Z0-9_]*/);
+    // Identifiers（関数名、または name/id 参照）
+    const idMatch = input.slice(current).match(WORD);
     if (idMatch) {
-      // boolean check already exists below, so we handle it here or let it fall through
       const word = idMatch[0];
       if (word === 'true' || word === 'false') {
         tokens.push({ type: 'BOOLEAN', value: word });
-        current += word.length;
+      } else if (word === 'null') {
+        tokens.push({ type: 'NULL', value: word });
       } else {
         tokens.push({ type: 'IDENTIFIER', value: word });
-        current += word.length;
       }
+      current += word.length;
       continue;
     }
 
