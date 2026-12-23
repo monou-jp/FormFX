@@ -158,3 +158,13 @@
   justify-content: center;
   color: #adb5bd;
 }
+
+.formfx-error {
+  margin-top: 16px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #fff5f5;
+  border: 1px solid #f5c2c7;
+  color: #b02a37;
+  font-size: 0.9em;
+}

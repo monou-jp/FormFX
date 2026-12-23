@@ -1,4 +1,5 @@
 import { DebugInfo, PersistOptions } from '../../types';
+import { escapeHtml } from '../dom/html';
 
 export class DebugPanel {
   private container: HTMLElement | null = null;
@@ -8,24 +9,43 @@ export class DebugPanel {
   private pos = { x: 10, y: 10 };
   private isDragging = false;
   private dragStart = { x: 0, y: 0 };
+  private lastInfos: DebugInfo[] | null = null;
+
+  private readonly onMouseMove = (e: MouseEvent) => {
+    if (!this.isDragging) return;
+    this.pos.x = this.dragStart.x - e.clientX;
+    this.pos.y = this.dragStart.y - e.clientY;
+    this.updatePosition();
+  };
+
+  private readonly onMouseUp = () => {
+    if (this.isDragging) {
+      this.isDragging = false;
+      this.saveState();
+    }
+  };
 
   constructor() {
     this.loadState();
     this.container = document.createElement('div');
     this.container.id = 'formfx-debug-panel';
     this.shadow = this.container.attachShadow({ mode: 'open' });
-    this.renderInitial();
+    this.render();
     document.body.appendChild(this.container);
-    this.setupDragging();
+    // window へのリスナーは1度だけ登録し、destroy で解除する
+    window.addEventListener('mousemove', this.onMouseMove);
+    window.addEventListener('mouseup', this.onMouseUp);
   }
 
   private loadState() {
     try {
-      const saved = localStorage.getItem('formfx-debug-state');
+      const saved = window.localStorage.getItem('formfx-debug-state');
       if (saved) {
         const state = JSON.parse(saved);
         this.isMinimized = !!state.isMinimized;
-        if (state.pos) this.pos = state.pos;
+        if (state.pos && Number.isFinite(state.pos.x) && Number.isFinite(state.pos.y)) {
+          this.pos = { x: Number(state.pos.x), y: Number(state.pos.y) };
+        }
       }
     } catch (e) {
       // Ignore
@@ -34,7 +54,7 @@ export class DebugPanel {
 
   private saveState() {
     try {
-      localStorage.setItem('formfx-debug-state', JSON.stringify({
+      window.localStorage.setItem('formfx-debug-state', JSON.stringify({
         isMinimized: this.isMinimized,
         pos: this.pos
       }));
@@ -43,40 +63,28 @@ export class DebugPanel {
     }
   }
 
-  private setupDragging() {
-    if (!this.shadow || !this.container) return;
-    const header = this.shadow.querySelector('.header') as HTMLElement;
-    if (!header) return;
-
-    header.style.cursor = 'move';
-    header.addEventListener('mousedown', (e) => {
-      this.isDragging = true;
-      this.dragStart = {
-        x: e.clientX + this.pos.x,
-        y: e.clientY + this.pos.y
-      };
-      e.preventDefault();
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (!this.isDragging) return;
-      this.pos.x = this.dragStart.x - e.clientX;
-      this.pos.y = this.dragStart.y - e.clientY;
-      this.updatePosition();
-    });
-
-    window.addEventListener('mouseup', () => {
-      if (this.isDragging) {
-        this.isDragging = false;
-        this.saveState();
-      }
-    });
+  /** render のたびに作り直される shadow 内要素へのリスナー設定 */
+  private bindShadowEvents() {
+    if (!this.shadow) return;
+    const header = this.shadow.querySelector('.header') as HTMLElement | null;
+    if (header) {
+      header.style.cursor = 'move';
+      header.addEventListener('mousedown', (e) => {
+        this.isDragging = true;
+        this.dragStart = {
+          x: e.clientX + this.pos.x,
+          y: e.clientY + this.pos.y
+        };
+        e.preventDefault();
+      });
+    }
 
     const toggleBtn = this.shadow.getElementById('toggle-minimize');
+    toggleBtn?.addEventListener('mousedown', (e) => e.stopPropagation());
     toggleBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
       this.isMinimized = !this.isMinimized;
-      this.renderInitial();
+      this.render();
       this.updatePosition();
       this.saveState();
     });
@@ -90,9 +98,10 @@ export class DebugPanel {
 
   setPersistInfo(info: PersistOptions) {
     this.persistInfo = info;
+    this.render();
   }
 
-  private renderInitial() {
+  private render() {
     if (!this.shadow) return;
     this.shadow.innerHTML = `
       <style>
@@ -209,36 +218,38 @@ export class DebugPanel {
       <div class="header">
         <div class="header-top">
           <span>FormFx Debug</span>
-          ${this.persistInfo ? `<span class="persist-badge">PERSIST</span>` : ''}
+          ${this.persistInfo ? `<span class="persist-badge" title="${escapeHtml(this.persistInfo.storage + ': ' + this.persistInfo.key)}">PERSIST</span>` : ''}
         </div>
         <div class="header-controls">
-          <button id="toggle-minimize" class="btn-icon">${this.isMinimized ? '□' : '_'} </button>
+          <button id="toggle-minimize" class="btn-icon">${this.isMinimized ? '□' : '_'}</button>
         </div>
       </div>
       <div id="rule-list" class="content">
         Waiting for evaluation...
       </div>
     `;
-    this.setupDragging();
+    this.bindShadowEvents();
+    if (this.lastInfos) this.update(this.lastInfos);
   }
 
   update(debugInfos: DebugInfo[]) {
+    this.lastInfos = debugInfos;
     if (!this.shadow) return;
     const listEl = this.shadow.getElementById('rule-list');
     if (!listEl) return;
 
     listEl.innerHTML = debugInfos.map(info => {
       const { rule, result, error } = info;
-      
+
       let statusClass = result === 'error' ? 'status-error' : (result ? 'status-true' : 'status-false');
-      let statusText = result === 'error' ? 'ERROR' : result.toString().toUpperCase();
+      let statusText = result === 'error' ? 'ERROR' : String(result).toUpperCase();
 
       if (rule.disabled) {
         statusClass = 'status-disabled';
         statusText = 'DISABLED';
       }
-      
-      let effectInfo = `${rule.type} ${this.getSelector(rule.element)}`;
+
+      let effectInfo = escapeHtml(`${rule.type} ${this.getSelector(rule.element)}`);
       if (result !== true && result !== 'error' && !rule.disabled) {
         effectInfo = `<span class="effect-skipped">${effectInfo} (skipped)</span>`;
       }
@@ -249,29 +260,34 @@ export class DebugPanel {
       return `
         <div class="rule">
           <div class="rule-header">
-            <span class="rule-id">${rule.id || (rule.source === 'attribute' ? 'Attr' : 'JSON')}</span>
+            <span class="rule-id">${escapeHtml(rule.id || (rule.source === 'attribute' ? 'Attr' : 'JSON'))}</span>
             <span class="status ${statusClass}">${statusText}</span>
           </div>
-          <div class="rule-expr">${rule.expression}</div>
+          <div class="rule-expr">${escapeHtml(rule.expression)}</div>
           <div class="effects">
             <div class="effect-item">${effectInfo}</div>
           </div>
-          ${error ? `<div class="error-msg">Error: ${error}</div>` : ''}
+          ${error ? `<div class="error-msg">Error: ${escapeHtml(error)}</div>` : ''}
         </div>
       `;
-    }).join('');
+    }).join('') || 'No rules';
   }
 
   private getSelector(el: HTMLElement): string {
     if (el.id) return `#${el.id}`;
-    if (el.className) return `.${el.className.split(' ').join('.')}`;
+    const className = typeof el.className === 'string' ? el.className.trim() : '';
+    if (className) return `.${className.split(/\s+/).join('.')}`;
     return el.tagName.toLowerCase();
   }
 
   destroy() {
+    window.removeEventListener('mousemove', this.onMouseMove);
+    window.removeEventListener('mouseup', this.onMouseUp);
     if (this.container && this.container.parentNode) {
       this.container.parentNode.removeChild(this.container);
     }
+    this.container = null;
+    this.shadow = null;
   }
 
   show() {

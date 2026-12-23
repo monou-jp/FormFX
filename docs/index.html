@@ -16,7 +16,7 @@
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
-    <script src="https://unpkg.com/formfx@1.0.2/dist/index.global.js"></script>
+    <script src="https://unpkg.com/formfx@1.1.0/dist/index.global.js"></script>
 
 
     <style>
@@ -194,7 +194,7 @@
                 <div class="mt-4 d-flex flex-wrap gap-3 small" style="color:#cbd5e1;">
                     <span><i class="bi bi-check2-circle me-1" style="color:var(--fx-green)"></i>Vanilla / TypeScript</span>
                     <span><i class="bi bi-shield-check me-1" style="color:var(--fx-green)"></i>eval禁止（安全な評価）</span>
-                    <span><i class="bi bi-box-seam me-1" style="color:var(--fx-green)"></i>ESM / UMD / types</span>
+                    <span><i class="bi bi-box-seam me-1" style="color:var(--fx-green)"></i>ESM / CJS / script / types</span>
                 </div>
             </div>
 
@@ -312,7 +312,39 @@
                 <div class="fx-card card h-100 p-3">
                     <div class="card-body">
                         <div class="fw-semibold"><i class="bi bi-plus-square me-2"></i>repeater</div>
-                        <div class="text-secondary small">最大N件の追加</div>
+                        <div class="text-secondary small">最小/最大件数つきの行追加</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="fx-card card h-100 p-3">
+                    <div class="card-body">
+                        <div class="fw-semibold"><i class="bi bi-eraser me-2"></i>clear</div>
+                        <div class="text-secondary small">条件や非表示で値をクリア</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="fx-card card h-100 p-3">
+                    <div class="card-body">
+                        <div class="fw-semibold"><i class="bi bi-braces-asterisk me-2"></i>functions</div>
+                        <div class="text-secondary small">組み込み関数＋カスタム関数</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="fx-card card h-100 p-3">
+                    <div class="card-body">
+                        <div class="fw-semibold"><i class="bi bi-ui-checks me-2"></i>checkbox groups</div>
+                        <div class="text-secondary small">複数選択を配列として評価</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="fx-card card h-100 p-3">
+                    <div class="card-body">
+                        <div class="fw-semibold"><i class="bi bi-pencil-square me-2"></i>rule editor</div>
+                        <div class="text-secondary small">GUIでJSONルールを編集</div>
                     </div>
                 </div>
             </div>
@@ -337,6 +369,9 @@
                         <a class="list-group-item list-group-item-action" href="#repeater">Repeater</a>
                         <a class="list-group-item list-group-item-action" href="#jsonrules">JSON Rules</a>
                         <a class="list-group-item list-group-item-action" href="#expr">Expressions</a>
+                        <a class="list-group-item list-group-item-action" href="#functions">Functions</a>
+                        <a class="list-group-item list-group-item-action" href="#demo">Demo</a>
+                        <a class="list-group-item list-group-item-action" href="#editor">Rule Editor &amp; Debug</a>
                         <a class="list-group-item list-group-item-action" href="#api">API</a>
                         <a class="list-group-item list-group-item-action" href="#faq">FAQ</a>
                     </div>
@@ -365,11 +400,16 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="fw-semibold mb-2">npm</div>
-                            <pre class="fx-code"><code>npm install formfx</code></pre>
+                            <pre class="fx-code"><code>npm install formfx
+
+// ESM
+import { FormFx } from "formfx";
+// CommonJS
+const { FormFx } = require("formfx");</code></pre>
                         </div>
                         <div class="col-md-6">
-                            <div class="fw-semibold mb-2">CDN (UMD)</div>
-                            <pre class="fx-code"><code>&lt;script src="https://unpkg.com/formfx@1.0.2/dist/index.global.js"&gt;&lt;/script&gt;</code></pre>
+                            <div class="fw-semibold mb-2">CDN（&lt;script&gt; タグ / <code>window.FormFx</code>）</div>
+                            <pre class="fx-code"><code>&lt;script src="https://unpkg.com/formfx@1.1.0/dist/index.global.js"&gt;&lt;/script&gt;</code></pre>
                         </div>
                     </div>
 
@@ -381,7 +421,7 @@
                     <p class="text-secondary">CDN等でライブラリを読み込み、対象のフォームに対して <code>new FormFx(el).mount()</code> を呼び出すだけで利用できます。</p>
 
                     <pre class="fx-code"><code>&lt;!-- 1. ライブラリの読み込み --&gt;
-&lt;script src="https://unpkg.com/formfx/dist/index.global.js"&gt;&lt;/script&gt;
+&lt;script src="https://unpkg.com/formfx@1.1.0/dist/index.global.js"&gt;&lt;/script&gt;
 
 &lt;!-- 2. HTML属性でルールを記述 --&gt;
 &lt;form id="sample-form"&gt;
@@ -417,6 +457,11 @@
                                 <td><code>#hasInjury == true</code></td>
                             </tr>
                             <tr>
+                                <td><span class="fx-kbd">data-fx-hide</span> <span class="badge text-bg-success">v1.1</span></td>
+                                <td class="text-secondary">式が true のとき非表示。false のとき表示（show の逆）。</td>
+                                <td><code>#status == 'closed'</code></td>
+                            </tr>
+                            <tr>
                                 <td><span class="fx-kbd">data-fx-required</span></td>
                                 <td class="text-secondary">式が true のとき required を付与。</td>
                                 <td><code>#severity == 'high'</code></td>
@@ -427,13 +472,34 @@
                                 <td><code>#mode == 'readonly'</code></td>
                             </tr>
                             <tr>
+                                <td><span class="fx-kbd">data-fx-enable</span></td>
+                                <td class="text-secondary">式が true のとき入力可能、false のとき disabled。</td>
+                                <td><code>#agree == true</code></td>
+                            </tr>
+                            <tr>
+                                <td><span class="fx-kbd">data-fx-clear</span></td>
+                                <td class="text-secondary">式が false → true に変わった瞬間に値をクリア。</td>
+                                <td><code>#reset == true</code></td>
+                            </tr>
+                            <tr>
                                 <td><span class="fx-kbd">data-fx-clear-on-hide</span></td>
-                                <td class="text-secondary">非表示になったとき値をクリア（オプション）。</td>
-                                <td><code>true</code></td>
+                                <td class="text-secondary">非表示になったとき中の入力値をクリア。値は省略可（<code>type="hidden"</code> はクリアしません）。</td>
+                                <td><code>data-fx-clear-on-hide</code></td>
+                            </tr>
+                            <tr>
+                                <td><span class="fx-kbd">data-fx-id</span></td>
+                                <td class="text-secondary">id / name を使えない要素を式から参照するための名前。</td>
+                                <td><code>data-fx-id="score"</code></td>
                             </tr>
                             </tbody>
                         </table>
                     </div>
+
+                    <p class="small text-secondary">
+                        <span class="fw-semibold">disableOnHide</span>（デフォルト有効）により、非表示になった要素の中の入力は disabled になり、送信・検証の対象から外れます。
+                        HTML で元から <code>disabled</code> だった入力は再表示しても disabled のままです。
+                        非表示中の要素には <code>data-fx-hidden</code> 属性が付くため、CSS でのスタイリングにも使えます。
+                    </p>
 
                     <div class="alert alert-info mb-0">
                         <div class="small">
@@ -446,24 +512,47 @@
                 <!-- Repeater -->
                 <div id="repeater" class="fx-anchor bg-white rounded-4 border p-4 mb-4">
                     <h2 class="h4 fw-semibold mb-3">Repeater</h2>
-                    <p class="text-secondary">最大N件の入力欄を追加できます（例：関連患者、関与スタッフ、要因など）。</p>
+                    <p class="text-secondary">入力行を動的に追加・削除できます（例：関連患者、関与スタッフ、要因など）。</p>
 
-                    <pre class="fx-code"><code>&lt;div data-fx-repeater data-fx-name="patients" data-fx-max="3"&gt;
+                    <pre class="fx-code"><code>&lt;div data-fx-repeater data-fx-name="patients" data-fx-min="1" data-fx-max="3"&gt;
   &lt;button type="button" data-fx-add&gt;追加&lt;/button&gt;
   &lt;div data-fx-list&gt;&lt;/div&gt;
 
   &lt;template data-fx-template&gt;
     &lt;div data-fx-item&gt;
       &lt;input data-fx-field name="id" placeholder="患者ID"&gt;
-      &lt;input data-fx-field name="note" placeholder="備考"&gt;
+      &lt;input data-fx-field="age" type="number" placeholder="年齢"&gt;
+      &lt;p data-fx-show="@row.age &lt; 20"&gt;保護者の同意が必要です&lt;/p&gt;
       &lt;button type="button" data-fx-remove&gt;削除&lt;/button&gt;
     &lt;/div&gt;
   &lt;/template&gt;
 &lt;/div&gt;</code></pre>
 
-                    <p class="small text-secondary mb-0">
-                        nameの採番戦略（例：<code>patients[0].id</code>）は設定で変更可能にする設計が推奨です。
-                    </p>
+                    <div class="table-responsive mt-3">
+                        <table class="table align-middle small">
+                            <thead>
+                            <tr><th>属性</th><th>説明</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr><td><span class="fx-kbd">data-fx-repeater</span></td><td class="text-secondary">リピーターのコンテナ。<code>data-fx-repeater="patients"</code> のように名前を直接書くこともできます。</td></tr>
+                            <tr><td><span class="fx-kbd">data-fx-name</span></td><td class="text-secondary">name の接頭辞。入力の name は <code>patients[0].id</code> のように自動で振り直されます。</td></tr>
+                            <tr><td><span class="fx-kbd">data-fx-max</span></td><td class="text-secondary">最大件数（デフォルト 10）。到達すると追加ボタンを非表示にします。</td></tr>
+                            <tr><td><span class="fx-kbd">data-fx-min</span> <span class="badge text-bg-success">v1.1</span></td><td class="text-secondary">最小件数（デフォルト 0）。初期化時にこの件数まで行を追加し、到達中は削除ボタンを無効化します。</td></tr>
+                            <tr><td><span class="fx-kbd">data-fx-field</span></td><td class="text-secondary">行内のフィールド名。入力要素自身にもラッパー要素にも付けられます。値を省略すると入力の元の name を使います。</td></tr>
+                            <tr><td><span class="fx-kbd">data-fx-add</span> / <span class="fx-kbd">data-fx-remove</span></td><td class="text-secondary">追加 / 削除ボタン。<code>type="button"</code> がなくてもフォームは送信されません。</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="fw-semibold mb-2">行コンテキスト <code>@row.field</code></div>
+                    <p class="small text-secondary">同じ行の中のフィールドを参照します。上の例では、各行の年齢が 20 未満のときだけその行のメッセージが表示されます。</p>
+
+                    <div class="fw-semibold mb-2">イベント <span class="badge text-bg-success">v1.1</span></div>
+                    <p class="small text-secondary">行の追加・削除時に、リピーター要素で <code>formfx:add</code> / <code>formfx:remove</code> が発火します。追加行の日付ピッカー初期化などに使えます。</p>
+                    <pre class="fx-code mb-0"><code>repeaterEl.addEventListener("formfx:add", (e) =&gt; {
+  const { name, item } = e.detail; // "patients", 追加された行要素
+  initDatePicker(item.querySelector(".date"));
+});</code></pre>
                 </div>
 
                 <!-- JSON Rules -->
@@ -486,6 +575,11 @@
   ]
 });
 fx.mount();</code></pre>
+                    <p class="small text-secondary mb-0">
+                        効果には <code>show</code> / <code>hide</code> / <code>required</code>（<code>require</code>）/ <code>disabled</code> / <code>enable</code> / <code>clear</code> を指定でき、値は CSS セレクターです。
+                        同じ要素・同じ効果に属性ルールと JSON ルールがある場合は JSON ルールが優先されます。
+                        <code>persist</code> オプションで localStorage / sessionStorage への保存もできます。
+                    </p>
                 </div>
 
                 <!-- Expressions -->
@@ -493,11 +587,82 @@ fx.mount();</code></pre>
                     <h2 class="h4 fw-semibold mb-3">Expressions</h2>
                     <p class="text-secondary">例：チェックボックス、セレクト、文字列比較など。</p>
                     <pre class="fx-code"><code>#hasInjury == true
-#severity == 'high' && #needCall == true
-(#type == 'drug' || #type == 'device')</code></pre>
-                    <div class="small text-secondary">
-                        ※ v1.1以降で <code>empty()</code> や <code>len()</code> などの関数拡張の実装も予定しています。
+#severity == 'high' &amp;&amp; #needCall == true
+(#type == 'drug' || #type == 'device')
+#age &gt;= 18 &amp;&amp; #age &lt; 65
+#price * #qty &gt; 10000
+contains(contact, 'phone')</code></pre>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle small">
+                            <thead>
+                            <tr><th>構文</th><th>例</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr><td class="text-secondary">フィールド参照（id → name → data-fx-id の順に検索）</td><td><code>#age</code>, <code>age</code>, <code>#user-type</code></td></tr>
+                            <tr><td class="text-secondary">行参照（リピーター行内）</td><td><code>@row.price</code></td></tr>
+                            <tr><td class="text-secondary">リテラル</td><td><code>'text'</code>, <code>"text"</code>, <code>10</code>, <code>1.5</code>, <code>true</code>, <code>false</code>, <code>null</code>, <code>['a', 'b']</code></td></tr>
+                            <tr><td class="text-secondary">比較</td><td><code>==</code> <code>!=</code> <code>===</code> <code>!==</code> <code>&gt;</code> <code>&gt;=</code> <code>&lt;</code> <code>&lt;=</code></td></tr>
+                            <tr><td class="text-secondary">論理</td><td><code>&amp;&amp;</code> <code>||</code> <code>!</code></td></tr>
+                            <tr><td class="text-secondary">算術</td><td><code>+</code> <code>-</code> <code>*</code> <code>/</code> <code>%</code>, 単項 <code>-</code></td></tr>
+                            </tbody>
+                        </table>
                     </div>
+
+                    <div class="fw-semibold mb-2">フィールドの値</div>
+                    <div class="table-responsive">
+                        <table class="table align-middle small mb-3">
+                            <tbody>
+                            <tr><td>テキスト / select / textarea</td><td class="text-secondary">文字列</td></tr>
+                            <tr><td><code>type="number"</code> / <code>range</code></td><td class="text-secondary">数値（空なら <code>null</code>）</td></tr>
+                            <tr><td>チェックボックス（単独）</td><td class="text-secondary"><code>true</code> / <code>false</code></td></tr>
+                            <tr><td>チェックボックスグループ（同じ name が複数） <span class="badge text-bg-success">v1.1</span></td><td class="text-secondary">チェックされた value の配列</td></tr>
+                            <tr><td>ラジオボタン</td><td class="text-secondary">選択された value（未選択なら <code>null</code>）</td></tr>
+                            <tr><td><code>select multiple</code> <span class="badge text-bg-success">v1.1</span></td><td class="text-secondary">選択された value の配列</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert alert-secondary small mb-0">
+                        <code>==</code> は型変換ありの比較です（<code>'5' == 5</code> は true）。型も含めて比較したい場合は <code>===</code> を使ってください。
+                        構文エラーのある式は警告を出してスキップされます（デバッグパネルで確認できます）。
+                    </div>
+                </div>
+
+                <!-- Functions -->
+                <div id="functions" class="fx-anchor bg-white rounded-4 border p-4 mb-4">
+                    <h2 class="h4 fw-semibold mb-3">Functions <span class="badge text-bg-success align-middle">v1.1</span></h2>
+                    <p class="text-secondary">式の中では次の組み込み関数を使えます。</p>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle small">
+                            <thead>
+                            <tr><th>関数</th><th>説明</th><th>例</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr><td><code>in(value, list)</code></td><td class="text-secondary">list に value が含まれれば true</td><td><code>in(#type, ['drug', 'device'])</code></td></tr>
+                            <tr><td><code>contains(target, value)</code></td><td class="text-secondary">文字列なら部分一致、配列なら要素の一致</td><td><code>contains(contact, 'phone')</code></td></tr>
+                            <tr><td><code>empty(value)</code></td><td class="text-secondary">null・空文字・空白のみ・空配列なら true</td><td><code>!empty(#note)</code></td></tr>
+                            <tr><td><code>len(value)</code></td><td class="text-secondary">文字列・配列の長さ（それ以外は 0）</td><td><code>len(#comment) &gt; 100</code></td></tr>
+                            <tr><td><code>startsWith(str, prefix)</code></td><td class="text-secondary">前方一致</td><td><code>startsWith(#zip, '1')</code></td></tr>
+                            <tr><td><code>endsWith(str, suffix)</code></td><td class="text-secondary">後方一致</td><td><code>endsWith(#email, '.jp')</code></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="fw-semibold mb-2">カスタム関数</div>
+                    <p class="small text-secondary">
+                        <code>functions</code> オプションで独自の関数を登録できます。式から呼び出せるのは組み込み関数と、ここで登録した関数だけです。
+                    </p>
+                    <pre class="fx-code mb-0"><code>const fx = new FormFx(form, {
+  functions: {
+    isMinor: (age) =&gt; age !== null &amp;&amp; Number(age) &lt; 20,
+  },
+});
+fx.mount();
+
+&lt;!-- HTML --&gt;
+&lt;p data-fx-show="isMinor(#age)"&gt;保護者の同意が必要です&lt;/p&gt;</code></pre>
                 </div>
 
                 <!-- Demo -->
@@ -508,6 +673,7 @@ fx.mount();</code></pre>
                     </div>
                     <p class="text-secondary">
                         実際に動作するデモです。チェックボックスや選択肢に応じて表示が切り替わります。
+                        デバッグパネルを表示すると、各ルールの評価結果を確認できます。
                     </p>
 
                     <form id="demo-form" class="fx-demo-box">
@@ -527,8 +693,41 @@ fx.mount();</code></pre>
                             <div class="form-text">※ 傷害ありの場合、入力が必須になります。</div>
                         </div>
 
-                        <div class="mb-3" data-fx-repeater data-fx-name="patients" data-fx-max="3">
-                            <label class="form-label fw-semibold">関連患者（最大3件）</label>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">連絡方法（複数選択可）</label>
+                            <div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="demoContactPhone" name="contact" value="phone">
+                                    <label class="form-check-label" for="demoContactPhone">電話</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="demoContactMail" name="contact" value="mail">
+                                    <label class="form-check-label" for="demoContactMail">メール</label>
+                                </div>
+                            </div>
+                            <div class="form-text">同じ name のチェックボックスは配列として評価されます：<code>contains(contact, 'phone')</code></div>
+                        </div>
+
+                        <div class="mb-3" data-fx-show="contains(contact, 'phone')">
+                            <label class="form-label fw-semibold" for="demoPhone">電話番号</label>
+                            <input class="form-control" id="demoPhone" name="phone" type="tel" data-fx-required="contains(contact, 'phone')" placeholder="例：03-1234-5678" />
+                        </div>
+
+                        <div class="mb-3" data-fx-show="contains(contact, 'mail')">
+                            <label class="form-label fw-semibold" for="demoMail">メールアドレス</label>
+                            <input class="form-control" id="demoMail" name="mail" type="email" data-fx-required="contains(contact, 'mail')" placeholder="例：name@example.jp" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="demoComment">コメント</label>
+                            <textarea class="form-control" id="demoComment" name="comment" rows="2" placeholder="10文字以上入力すると補足欄が隠れます"></textarea>
+                            <div class="form-text" data-fx-hide="len(#demoComment) &gt;= 10">
+                                <code>data-fx-hide="len(#demoComment) &gt;= 10"</code>：10文字以上で非表示になります。
+                            </div>
+                        </div>
+
+                        <div class="mb-3" data-fx-repeater data-fx-name="patients" data-fx-min="1" data-fx-max="3">
+                            <label class="form-label fw-semibold">関連患者（1〜3件）</label>
                             <div class="mb-2">
                                 <button class="btn btn-outline-primary btn-sm" type="button" data-fx-add>
                                     <i class="bi bi-plus-circle me-1"></i>患者を追加
@@ -543,13 +742,19 @@ fx.mount();</code></pre>
                                     <div class="col-md-4">
                                         <input class="form-control form-control-sm" data-fx-field name="id" placeholder="患者ID" required />
                                     </div>
-                                    <div class="col-md-7">
+                                    <div class="col-md-2">
+                                        <input class="form-control form-control-sm" data-fx-field="age" type="number" min="0" placeholder="年齢" />
+                                    </div>
+                                    <div class="col-md-5">
                                         <input class="form-control form-control-sm" data-fx-field name="note" placeholder="備考" />
                                     </div>
                                     <div class="col-md-1 d-flex align-items-center justify-content-end">
-                                        <button type="button" class="btn btn-link text-danger p-0" data-fx-remove>
+                                        <button type="button" class="btn btn-link text-danger p-0" data-fx-remove aria-label="削除">
                                             <i class="bi bi-trash"></i>
                                         </button>
+                                    </div>
+                                    <div class="col-12 small text-warning-emphasis" data-fx-show="isMinor(@row.age)">
+                                        <i class="bi bi-exclamation-triangle me-1"></i>未成年のため保護者の同意が必要です（<code>isMinor(@row.age)</code>）
                                     </div>
                                 </div>
                             </template>
@@ -565,6 +770,39 @@ fx.mount();</code></pre>
 
                     <hr class="fx-hr my-4">
 
+                </div>
+
+                <!-- Rule Editor & Debug -->
+                <div id="editor" class="fx-anchor bg-white rounded-4 border p-4 mb-4">
+                    <h2 class="h4 fw-semibold mb-3">Rule Editor &amp; Debug</h2>
+
+                    <div class="fw-semibold mb-2">Rule Editor（オプション）</div>
+                    <p class="small text-secondary">
+                        JSON ルールを GUI で編集できるアドオンです。メインのバンドルを小さく保つため別エントリになっています。
+                        保存時に条件式とセレクターが検証され、エラーがあれば保存されません。
+                    </p>
+                    <pre class="fx-code"><code>import { FormFx } from "formfx";
+import { RuleEditor } from "formfx/editor";
+import "formfx/editor.css";
+
+const fx = new FormFx(form, {
+  rules,
+  persist: { key: "my-form-rules", storage: "localStorage" },
+});
+fx.mount();
+
+const editor = new RuleEditor(fx, { mount: document.querySelector("#editor"), mode: "json" });
+editor.mount();
+// または: const editor = await fx.enableRuleEditor({ mount, mode: "json" });</code></pre>
+
+                    <div class="fw-semibold mb-2">Debug Panel</div>
+                    <p class="small text-secondary mb-2">
+                        <code>debug: true</code> または <code>fx.setDebug(true)</code> で、各ルールの評価結果（TRUE / FALSE / ERROR / DISABLED）を画面右下に表示します。
+                        パネルはドラッグで移動・最小化でき、状態は localStorage に保存されます。
+                    </p>
+                    <pre class="fx-code mb-0"><code>const fx = new FormFx(form, { debug: true });
+fx.mount();
+fx.setDebug(false); // 非表示</code></pre>
                 </div>
 
                 <!-- API -->
@@ -584,13 +822,46 @@ fx.destroy()</code></pre>
                     </div>
 
                     <div class="mt-3">
-                        <div class="fw-semibold mb-2">Options (例)</div>
+                        <div class="fw-semibold mb-2">Options</div>
                         <pre class="fx-code"><code>{
-  disableOnHide: true,  // 非表示時に配下をdisabledにして送信/検証から外す
-  clearOnHide: false,   // 非表示時に値をクリア
-  // rules: [...],       // JSON rules（高度）
-  // debug: true         // デバッグ（高度）
+  disableOnHide: true,  // 非表示時に配下をdisabledにして送信/検証から外す（デフォルト true）
+  clearOnHide: false,   // 非表示時に値をクリア（デフォルト false）
+  rules: [...],         // JSON ルール
+  persist: { key: "rules", storage: "localStorage" }, // JSON ルールの保存先
+  functions: { ... },   // 式から呼べるカスタム関数（v1.1）
+  debug: false          // デバッグパネル
 }</code></pre>
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="fw-semibold mb-2">Methods</div>
+                        <div class="table-responsive">
+                            <table class="table align-middle small mb-0">
+                                <tbody>
+                                <tr><td><code>mount()</code></td><td class="text-secondary">リスナーと監視を開始し、初回評価を行います（2回目以降の呼び出しは無視）。</td></tr>
+                                <tr><td><code>destroy()</code></td><td class="text-secondary">リスナー・監視・デバッグパネルを解除します。</td></tr>
+                                <tr><td><code>reEvaluate()</code></td><td class="text-secondary">JS から値を変更した後などに手動で再評価します。</td></tr>
+                                <tr><td><code>pause()</code> / <code>resume()</code></td><td class="text-secondary">評価を一時停止 / 再開します。</td></tr>
+                                <tr><td><code>exportRules()</code></td><td class="text-secondary">JSON ルールのコピーを返します。</td></tr>
+                                <tr><td><code>importRules(rules)</code></td><td class="text-secondary">JSON ルールを置き換えます（不正な形式は <code>TypeError</code>）。</td></tr>
+                                <tr><td><code>enableRule(id)</code> / <code>disableRule(id)</code></td><td class="text-secondary">ID 指定で JSON ルールを有効化 / 無効化します。</td></tr>
+                                <tr><td><code>setDebug(enabled)</code></td><td class="text-secondary">デバッグパネルの表示を切り替えます。</td></tr>
+                                <tr><td><code>enableRuleEditor(options)</code></td><td class="text-secondary">ルールエディタを遅延読み込みして表示し、<code>RuleEditor</code> を返します。</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="fw-semibold mb-2">Events</div>
+                        <div class="table-responsive">
+                            <table class="table align-middle small mb-0">
+                                <tbody>
+                                <tr><td><code>formfx:add</code></td><td class="text-secondary">リピーターに行が追加されたとき（<code>detail: { name, item }</code>）</td></tr>
+                                <tr><td><code>formfx:remove</code></td><td class="text-secondary">リピーターから行が削除されたとき（<code>detail: { name, item }</code>）</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
@@ -640,6 +911,36 @@ fx.destroy()</code></pre>
                                 </div>
                             </div>
                         </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f4">
+                                    式の評価は安全ですか？
+                                </button>
+                            </h3>
+                            <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+                                <div class="accordion-body text-secondary">
+                                    <code>eval()</code> や <code>new Function()</code> は使わず、独自のパーサーで評価します。
+                                    式から <code>window</code> や <code>document</code> にはアクセスできず、呼び出せるのは組み込み関数と <code>functions</code> で登録した関数だけです。
+                                    ただし JSON ルールはフォームの挙動を変える「設定」なので、信頼できる提供元からのみ読み込んでください。
+                                    また、クライアント側のルールは UX の補助であり、サーバー側の検証は必ず行ってください。
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h3 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f5">
+                                    JavaScript から値を変えたのに表示が変わりません
+                                </button>
+                            </h3>
+                            <div id="f5" class="accordion-collapse collapse" data-bs-parent="#faqAcc">
+                                <div class="accordion-body text-secondary">
+                                    <code>input.value = ...</code> のようなプログラムからの変更ではイベントが発生しないため、<code>fx.reEvaluate()</code> を呼ぶか、
+                                    <code>input</code> / <code>change</code> イベントを発火させてください。フォームの reset には自動で追従します。
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -647,7 +948,8 @@ fx.destroy()</code></pre>
                 <div class="bg-white rounded-4 border p-4">
                     <h2 class="h4 fw-semibold mb-3">Roadmap</h2>
                     <ul class="text-secondary mb-0">
-                        <li>v1.x: ルール表現拡張 / A11y / Repeater強化 / 運用機能</li>
+                        <li>v1.1（リリース済み）: <code>data-fx-hide</code>、組み込み関数とカスタム関数、チェックボックスグループ、Repeater の最小件数とイベント、セキュリティ強化</li>
+                        <li>v1.x: 式内での非同期関数 / A11y / 運用機能</li>
                         <li>v2.x: 状態モデル、拡張可能な式仕様、運用・監査の高度化</li>
                     </ul>
                 </div>
@@ -727,7 +1029,11 @@ fx.destroy()</code></pre>
     const demoForm = document.querySelector("#demo-form");
     if (demoForm && typeof FormFx === 'function') {
         const fx = new FormFx(demoForm, {
-            disableOnHide: true
+            disableOnHide: true,
+            functions: {
+                // 年齢が入力されていて 20 未満なら true
+                isMinor: (age) => age !== null && Number(age) < 20
+            }
         });
         fx.mount();
 

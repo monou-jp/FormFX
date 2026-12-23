@@ -10,7 +10,7 @@ FormFx は、独自に構築されたトークナイザー、パーサー、お�
 
 ### 脆弱性の報告
 
-FormFx 内にセキュリティ上の脆弱性を発見した場合は、security@monou.jp までメールでお知らせください。すべてのセキュリティ脆弱性には迅速に対応いたします。
+FormFx 内にセキュリティ上の脆弱性を発見した場合は、[GitHub Security Advisories](https://github.com/monou-jp/formfx/security/advisories/new) から非公開で報告いただくか、security@monou.jp までメールでお知らせください。公開の Issue には投稿しないでください。すべてのセキュリティ脆弱性には迅速に対応いたします。
 
 報告には以下の情報を含めてください：
 

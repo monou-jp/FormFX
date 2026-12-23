@@ -1,9 +1,9 @@
-import { FXValue, JSONRule, JSONEffect, EffectType, FormFxOptions, PersistOptions, RuleEditorOptions } from './public-types';
+import { FXValue, FXFunction, JSONRule, JSONEffect, EffectType, FormFxOptions, PersistOptions, RuleEditorOptions } from './public-types';
 
-export { FXValue, JSONRule, JSONEffect, EffectType, FormFxOptions, PersistOptions, RuleEditorOptions };
+export { FXValue, FXFunction, JSONRule, JSONEffect, EffectType, FormFxOptions, PersistOptions, RuleEditorOptions };
 
 export interface Token {
-  type: 'IDENTIFIER' | 'NUMBER' | 'STRING' | 'BOOLEAN' | 'OPERATOR' | 'PAREN' | 'COMMA' | 'BRACKET';
+  type: 'IDENTIFIER' | 'NUMBER' | 'STRING' | 'BOOLEAN' | 'NULL' | 'OPERATOR' | 'PAREN' | 'COMMA' | 'BRACKET';
   value: string;
 }
 
@@ -12,9 +12,14 @@ export type ASTNode =
   | { type: 'Identifier'; name: string }
   | { type: 'BinaryExpression'; operator: string; left: ASTNode; right: ASTNode }
   | { type: 'LogicalExpression'; operator: '&&' | '||'; left: ASTNode; right: ASTNode }
-  | { type: 'UnaryExpression'; operator: '!'; argument: ASTNode }
+  | { type: 'UnaryExpression'; operator: '!' | '-'; argument: ASTNode }
   | { type: 'CallExpression'; callee: string; arguments: ASTNode[] }
   | { type: 'ArrayExpression'; elements: ASTNode[] };
+
+export interface RuleDependencies {
+  global: string[];
+  row: string[];
+}
 
 export interface Rule {
   id?: string;
@@ -22,6 +27,7 @@ export interface Rule {
   type: EffectType;
   expression: string;
   ast: ASTNode;
+  deps: RuleDependencies;
   clearOnHide?: boolean;
   lastResult?: boolean; // clear効果などの状態変化検知用
   disabled?: boolean; // ルールの有効/無効
@@ -45,6 +51,7 @@ export interface EvaluationContext {
 export interface RepeaterConfig {
   container: HTMLElement;
   name: string;
+  min: number;
   max: number;
   addButton: HTMLElement | null;
   listContainer: HTMLElement;

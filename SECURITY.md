@@ -10,7 +10,7 @@ FormFx uses a custom-built tokenizer, parser, and evaluator. It **does not use `
 
 ### Reporting a Vulnerability
 
-If you discover a security vulnerability within FormFx, please send an e-mail to security@example.com. All security vulnerabilities will be promptly addressed.
+If you discover a security vulnerability within FormFx, please report it privately via [GitHub Security Advisories](https://github.com/monou-jp/formfx/security/advisories/new) or send an e-mail to security@monou.jp. Please do not open a public issue. All security vulnerabilities will be promptly addressed.
 
 Please include the following information in your report:
 
