@@ -5,8 +5,6 @@ name: Publish to npm
 # npm トークンは不要。
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -28,15 +26,6 @@ jobs:
       - run: npm install -g npm@latest
 
       - run: npm ci
-
-      - name: Check that the release tag matches package.json
-        if: github.event_name == 'release'
-        run: |
-          PKG_VERSION="v$(node -p "require('./package.json').version")"
-          if [ "$PKG_VERSION" != "${{ github.event.release.tag_name }}" ]; then
-            echo "Tag ${{ github.event.release.tag_name }} does not match package.json ($PKG_VERSION)"
-            exit 1
-          fi
 
       # prepublishOnly で lint / test / build が走る
       - run: npm publish

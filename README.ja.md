@@ -14,13 +14,11 @@ FormFxを使用すると、複雑なJavaScriptを書いたり重いフレーム�
 
 ## インストール
 
-```bash
-npm install formfx
-```
+[v1.1.0 リリース](https://github.com/monou-jp/formfx/releases/tag/v1.1.0)からパッケージまたはブラウザ用バンドルを取得できます。
 
-または CDN 経由（`window.FormFx` として利用できます）:
+ブラウザでは script タグで読み込むと `window.FormFx` を利用できます。
 ```html
-<script src="https://unpkg.com/formfx@1.1.0/dist/index.global.js"></script>
+<script src="https://monou-jp.github.io/formfx/assets/formfx-1.1.0.js"></script>
 <script>
   const fx = new FormFx(document.getElementById('my-form'));
   fx.mount();
@@ -41,8 +39,8 @@ HTMLのデータ属性を使用してルールを定義するだけです。
   </div>
 </form>
 
-<script type="module">
-  import { FormFx } from 'formfx';
+<script src="https://monou-jp.github.io/formfx/assets/formfx-1.1.0.js"></script>
+<script>
   const fx = new FormFx(document.getElementById('my-form'));
   fx.mount();
 </script>
