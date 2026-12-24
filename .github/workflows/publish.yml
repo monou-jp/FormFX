@@ -1,0 +1,31 @@
+name: Publish to npm
+
+# Trusted Publishing (OIDC): npmjs.com の formfx パッケージ設定で
+# リポジトリ monou-jp/formfx・ワークフロー publish.yml を登録して使う。
+# npm トークンは不要。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      # Trusted Publishing には npm 11.5.1 以上が必要
+      - run: npm install -g npm@latest
+
+      - run: npm ci
+
+      # prepublishOnly で lint / test / build が走る
+      - run: npm publish

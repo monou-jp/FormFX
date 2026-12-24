@@ -14,13 +14,11 @@ FormFx allows you to manage dynamic form behaviors (show/hide, enable/disable, v
 
 ## Install
 
-```bash
-npm install formfx
-```
+Download the package or browser bundle from the [v1.1.0 release](https://github.com/monou-jp/formfx/releases/tag/v1.1.0).
 
-Or via CDN (exposes `window.FormFx`):
+Load the browser bundle with a script tag (exposes `window.FormFx`):
 ```html
-<script src="https://unpkg.com/formfx@1.1.0/dist/index.global.js"></script>
+<script src="https://monou-jp.github.io/formfx/assets/formfx-1.1.0.js"></script>
 <script>
   const fx = new FormFx(document.getElementById('my-form'));
   fx.mount();
@@ -41,8 +39,8 @@ Just define rules in your HTML using data attributes.
   </div>
 </form>
 
-<script type="module">
-  import { FormFx } from 'formfx';
+<script src="https://monou-jp.github.io/formfx/assets/formfx-1.1.0.js"></script>
+<script>
   const fx = new FormFx(document.getElementById('my-form'));
   fx.mount();
 </script>

@@ -16,7 +16,7 @@
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
-    <script src="https://unpkg.com/formfx@1.1.0/dist/index.global.js"></script>
+    <script src="./assets/formfx-1.1.0.js"></script>
 
 
     <style>
@@ -380,9 +380,6 @@
 
                     <div class="small">
                         <div class="fw-semibold mb-2">Links</div>
-                        <a href="https://www.npmjs.com/package/formfx" target="_blank" rel="noreferrer" class="d-block mb-1">
-                            <i class="bi bi-box-seam me-1"></i>npm
-                        </a>
                         <a href="https://github.com/monou-jp/formfx" target="_blank" rel="noreferrer" class="d-block">
                             <i class="bi bi-github me-1"></i>GitHub
                         </a>
@@ -395,33 +392,19 @@
                 <!-- Install -->
                 <div id="install" class="fx-anchor bg-white rounded-4 border p-4 mb-4">
                     <h2 class="h4 fw-semibold mb-3">Install</h2>
-                    <p class="text-secondary mb-3">npm または CDN で導入できます。</p>
-
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <div class="fw-semibold mb-2">npm</div>
-                            <pre class="fx-code"><code>npm install formfx
-
-// ESM
-import { FormFx } from "formfx";
-// CommonJS
-const { FormFx } = require("formfx");</code></pre>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="fw-semibold mb-2">CDN（&lt;script&gt; タグ / <code>window.FormFx</code>）</div>
-                            <pre class="fx-code"><code>&lt;script src="https://unpkg.com/formfx@1.1.0/dist/index.global.js"&gt;&lt;/script&gt;</code></pre>
-                        </div>
-                    </div>
+                    <p class="text-secondary mb-3"><a href="https://github.com/monou-jp/formfx/releases/tag/v1.1.0">v1.1.0 リリース</a>からパッケージやブラウザ用バンドルを取得できます。</p>
+                    <p class="text-secondary mb-2">ブラウザでは script タグで読み込むと <code>window.FormFx</code> を利用できます。</p>
+                    <pre class="fx-code"><code>&lt;script src="https://monou-jp.github.io/formfx/assets/formfx-1.1.0.js"&gt;&lt;/script&gt;</code></pre>
 
                 </div>
 
                 <!-- Quickstart -->
                 <div id="quickstart" class="fx-anchor bg-white rounded-4 border p-4 mb-4">
                     <h2 class="h4 fw-semibold mb-3">Quick Start</h2>
-                    <p class="text-secondary">CDN等でライブラリを読み込み、対象のフォームに対して <code>new FormFx(el).mount()</code> を呼び出すだけで利用できます。</p>
+                    <p class="text-secondary">ブラウザ用バンドルを読み込み、対象のフォームに対して <code>new FormFx(el).mount()</code> を呼び出すだけで利用できます。</p>
 
                     <pre class="fx-code"><code>&lt;!-- 1. ライブラリの読み込み --&gt;
-&lt;script src="https://unpkg.com/formfx@1.1.0/dist/index.global.js"&gt;&lt;/script&gt;
+&lt;script src="https://monou-jp.github.io/formfx/assets/formfx-1.1.0.js"&gt;&lt;/script&gt;
 
 &lt;!-- 2. HTML属性でルールを記述 --&gt;
 &lt;form id="sample-form"&gt;
@@ -977,7 +960,6 @@ fx.destroy()</code></pre>
                     <div class="col-6">
                         <div class="fw-semibold mb-2">Project</div>
                         <a class="d-block mb-1" href="https://github.com/monou-jp/formfx" target="_blank" rel="noreferrer">GitHub</a>
-                        <a class="d-block mb-1" href="https://www.npmjs.com/package/formfx" target="_blank" rel="noreferrer">npm</a>
                         <a class="d-block" href="#docs">Docs</a>
                     </div>
                     <div class="col-6">
